@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Cards — PKR Rate Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --dark: #171615;
+      --dark-soft: #242220;
+      --accent: #B93700;
+      --accent-hover: #9C2E00;
+      --accent-tint: rgba(185, 55, 0, 0.08);
+      --accent-border: rgba(185, 55, 0, 0.25);
+      --bg-page: #F2F1EF;
+      --surface: #FFFFFF;
+      --surface-muted: #F8F7F5;
+      --text-primary: #171615;
+      --text-secondary: #5E5B58;
+      --border: #DFDCD8;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --shadow-card: 0 18px 45px rgba(23, 22, 21, 0.08), 0 2px 8px rgba(23, 22, 21, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Entrance & UI Keyframe Animations */
+    @keyframes navDropIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-28px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardRiseIn {
+      0% {
+        opacity: 0;
+        transform: translateY(28px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.45);
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes shimmerSweep {
+      0% {
+        transform: translateX(-100%);
+      }
+      100% {
+        transform: translateX(220%);
+      }
+    }
+
+    @keyframes spinLoader {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes valuePop {
+      0% {
+        opacity: 0.35;
+        transform: scale(0.96) translateY(6px);
+      }
+      60% {
+        transform: scale(1.02) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Top Brand Bar with Animated Intro */
+    .navbar {
+      position: relative;
+      background: linear-gradient(135deg, #171615 0%, #24211E 65%, #171615 100%);
+      color: #FFFFFF;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--accent);
+      overflow: hidden;
+      animation: navDropIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      box-shadow: 0 10px 28px rgba(23, 22, 21, 0.16);
+    }
+
+    .navbar::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+      animation: shimmerSweep 3.4s ease-in-out 0.6s 1;
+      pointer-events: none;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 1;
+    }
+
+    .nav-logo {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.9px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(185, 55, 0, 0.38);
+      transition: transform 0.25s ease;
+    }
+
+    .nav-logo:hover {
+      transform: scale(1.04);
+    }
+
+    .nav-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .nav-subtitle {
+      font-size: 0.74rem;
+      color: #B8B3AE;
+      font-weight: 500;
+    }
+
+    .nav-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #E2DFDC;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 999px;
+      z-index: 1;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #FF5E1A;
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 34px 24px 60px;
+      flex: 1;
+    }
+
+    /* Unified Single Calculator Card */
+    .calculator-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      overflow: hidden;
+      animation: cardRiseIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    /* Left Side: Inputs */
+    .calc-left {
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      border-right: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .calc-left > div:first-child {
+      animation: fadeSlideUp 0.55s ease 0.22s both;
+    }
+
+    .calc-left .form-group:nth-of-type(1) { animation: fadeSlideUp 0.55s ease 0.28s both; }
+    .calc-left .form-group:nth-of-type(2) { animation: fadeSlideUp 0.55s ease 0.34s both; }
+    .calc-left .form-group:nth-of-type(3) { animation: fadeSlideUp 0.55s ease 0.40s both; }
+    .calc-left .form-group:nth-of-type(4) { animation: fadeSlideUp 0.55s ease 0.46s both; }
+    .calc-left .form-group:nth-of-type(5) { animation: fadeSlideUp 0.55s ease 0.52s both; }
+    .calc-left .btn-primary { animation: fadeSlideUp 0.55s ease 0.58s both; }
+
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .section-heading {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.4px;
+      margin-bottom: 2px;
+    }
+
+    .form-group {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .label-badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--accent);
+      background-color: var(--accent-tint);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    /* Dark Pill Selectors */
+    .dark-pill-input {
+      width: 100%;
+      height: 50px;
+      background-color: var(--dark);
+      color: #FFFFFF;
+      border: 2px solid var(--dark);
+      border-radius: 999px;
+      padding: 0 20px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .dark-pill-input::placeholder {
+      color: #A6A29E;
+      font-weight: 500;
+    }
+
+    .dark-pill-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(185, 55, 0, 0.2);
+    }
+
+    select.dark-pill-input {
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 18px center;
+      background-size: 16px;
+      padding-right: 44px;
+    }
+
+    /* Clean Outlined Pill Inputs */
+    .outline-pill-input {
+      width: 100%;
+      height: 48px;
+      background-color: var(--surface-muted);
+      color: var(--dark);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 0 20px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .outline-pill-input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(185, 55, 0, 0.14);
+    }
+
+    .outline-pill-input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Custom Additional Charges Split Row */
+    .custom-charge-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+    }
+
+    .custom-charge-grid input {
+      width: 100%;
+      height: 46px;
+      background-color: var(--surface-muted);
+      color: var(--dark);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 0 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .custom-charge-grid input[type="number"] {
+      font-weight: 700;
+    }
+
+    .custom-charge-grid input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(185, 55, 0, 0.14);
+    }
+
+    /* Quick Quantity Chips */
+    .qty-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .qty-chip {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .qty-chip:hover {
+      border-color: var(--dark);
+      color: var(--dark);
+    }
+
+    .qty-chip.active {
+      background-color: var(--dark);
+      border-color: var(--dark);
+      color: #FFFFFF;
+    }
+
+    /* Search Dropdown */
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--dark);
+      border-radius: 16px;
+      max-height: 270px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 16px 36px rgba(23, 22, 21, 0.18);
+      display: none;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+      animation: fadeSlideUp 0.2s ease both;
+    }
+
+    .dropdown-item {
+      padding: 11px 18px;
+      border-bottom: 1px solid #F0EEEB;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.12s;
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item:hover {
+      background-color: var(--accent-tint);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-code {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--dark);
+    }
+
+    .item-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: #ECEAE6;
+      color: var(--dark);
+    }
+
+    .item-tag.acrylic {
+      background-color: var(--dark);
+      color: #FFFFFF;
+    }
+
+    .item-price {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Primary Action Button with Spinner Support */
+    .btn-primary {
+      width: 100%;
+      height: 52px;
+      margin-top: 4px;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+      box-shadow: 0 8px 20px rgba(185, 55, 0, 0.24);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      cursor: wait;
+      opacity: 0.88;
+    }
+
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spinLoader 0.65s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.is-loading .btn-spinner {
+      display: inline-block;
+    }
+
+    /* Right Side: Result & Complete Details */
+    .calc-right {
+      position: relative;
+      padding: 34px;
+      background-color: #FAF9F7;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeSlideUp 0.65s ease 0.32s both;
+    }
+
+    /* Loading Overlay inside Result Panel */
+    .result-loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 249, 247, 0.86);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .result-loading-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .loader-ring {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(185, 55, 0, 0.18);
+      border-top-color: var(--accent);
+      border-right-color: var(--dark);
+      border-radius: 50%;
+      animation: spinLoader 0.75s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+
+    .loader-text {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: 0.2px;
+    }
+
+    .loader-subtext {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: -8px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .result-header h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.5px;
+    }
+
+    .selected-pill {
+      background-color: var(--dark);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Hero Grand Total */
+    .total-box {
+      margin-bottom: 18px;
+    }
+
+    .total-caption {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .total-figure {
+      font-size: 2.7rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -1px;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .total-figure.pop-animate {
+      animation: valuePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .total-figure .pkr-prefix {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    /* 2x2 Key Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(23, 22, 21, 0.05);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .kpi-value.accent {
+      color: var(--accent);
+    }
+
+    /* Detailed Itemized Statement */
+    .details-panel {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .details-panel.pop-animate {
+      animation: valuePop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .details-heading {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--dark);
+      margin-bottom: 2px;
+    }
+
+    .detail-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      padding-bottom: 7px;
+      border-bottom: 1px dashed #E6E3DF;
+      gap: 12px;
+    }
+
+    .detail-line:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .detail-line strong {
+      color: var(--dark);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .detail-line.highlight-line strong {
+      color: var(--accent);
+    }
+
+    .detail-line.subtotal-line {
+      background-color: var(--surface-muted);
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-bottom: none;
+      color: var(--dark);
+      font-weight: 700;
+    }
+
+    .detail-line.grand-line {
+      padding-top: 8px;
+      border-top: 1.5px solid var(--dark);
+      border-bottom: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .detail-line.grand-line strong {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Action Buttons Below Details */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      height: 44px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-dark {
+      background-color: var(--dark);
+      color: #FFFFFF;
+      border: 1.5px solid var(--dark);
+    }
+
+    .btn-dark:hover {
+      background-color: var(--dark-soft);
+    }
+
+    .btn-outline {
+      background-color: #FFFFFF;
+      color: var(--dark);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--dark);
+    }
+
+    /* Price Directory Table Below */
+    .directory-wrapper {
+      margin-top: 28px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      animation: cardRiseIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+    }
+
+    .directory-top {
+      background-color: var(--dark);
+      color: #FFFFFF;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .directory-top h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .directory-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-pill {
+      background: transparent;
+      border: 1px solid #575452;
+      color: #D6D3D0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .table-search {
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid #575452;
+      background-color: var(--dark-soft);
+      color: #FFFFFF;
+      padding: 0 14px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .table-search::placeholder {
+      color: #9E9A96;
+    }
+
+    .table-container {
+      width: 100%;
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.85rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background-color: var(--surface-muted);
+      color: var(--dark);
+      font-weight: 800;
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1.5px solid var(--border);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #F0EEEB;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tbody tr:hover {
+      background-color: var(--accent-tint);
+    }
+
+    tbody td {
+      padding: 11px 16px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .badge-type {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-std {
+      background: #ECEAE6;
+      color: var(--dark);
+    }
+
+    .badge-acr {
+      background: var(--dark);
+      color: #FFFFFF;
+    }
+
+    /* Mobile & Tablet Responsive Layout */
+    @media (max-width: 920px) {
+      .navbar {
+        padding: 14px 18px;
+      }
+
+      .nav-meta {
+        display: none;
+      }
+
+      .container {
+        padding: 16px 12px 36px;
+      }
+
+      .calculator-card {
+        grid-template-columns: 1fr;
+        border-radius: 16px;
+      }
+
+      .calc-left {
+        padding: 20px 16px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        gap: 15px;
+      }
+
+      .calc-right {
+        padding: 20px 16px;
+      }
+
+      .result-header h2 {
+        font-size: 1.5rem;
+      }
+
+      .total-figure {
+        font-size: 2.1rem;
+      }
+
+      .kpi-grid {
+        gap: 8px;
+      }
+
+      .kpi-card {
+        padding: 10px 12px;
+      }
+
+      .details-panel {
+        padding: 13px;
+      }
+
+      .detail-line {
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .custom-charge-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .total-figure {
+        font-size: 1.85rem;
+      }
+
+      .action-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header with Entrance Animation -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo">Online Cards</span>
+      <div class="nav-title-wrap">
+        <span class="nav-title">PKR Rate &amp; Printing Calculator</span>
+        <span class="nav-subtitle">Instant Wedding &amp; Invitation Card Quotation System</span>
+      </div>
+    </div>
+    <span class="nav-meta">
+      <span class="live-dot"></span>
+      Updated List: 01-12-2026 &bull; 10% Printing Included
+    </span>
+  </header>
+
+  <main class="container">
+    <!-- Single Unified Calculator Card -->
+    <div class="calculator-card">
+      
+      <!-- Left Side: Configuration Inputs -->
+      <section class="calc-left">
+        <div>
+          <div class="section-eyebrow">Step 1 &bull; Card &amp; Charges</div>
+          <h1 class="section-heading">Configure Order</h1>
+        </div>
+
+        <!-- 1. Card Number Selector -->
+        <div class="form-group" id="cardSearchGroup">
+          <div class="label-row">
+            <label for="cardInput">Card Number</label>
+            <span class="label-badge" id="cardCategoryBadge">Standard Card</span>
+          </div>
+          <input
+            type="text"
+            id="cardInput"
+            class="dark-pill-input"
+            placeholder="Select or Type Card No. (e.g. 476, 615, 880)"
+            autocomplete="off"
+          />
+          <div id="dropdownMenu" class="dropdown-menu"></div>
+        </div>
+
+        <!-- 2. Extra Inner Type Selector -->
+        <div class="form-group">
+          <div class="label-row">
+            <label for="extraTypeSelect">Extra Inner Type</label>
+            <span class="label-badge" id="includedInnerHint">Included: 1 Inr.</span>
+          </div>
+          <select id="extraTypeSelect" class="dark-pill-input"></select>
+        </div>
+
+        <!-- 3. Cards Quantity -->
+        <div class="form-group">
+          <div class="label-row">
+            <label for="cardQtyInput">Cards Quantity</label>
+            <span class="label-badge">+10% Printing / Card</span>
+          </div>
+          <input
+            type="number"
+            id="cardQtyInput"
+            class="outline-pill-input"
+            min="1"
+            step="1"
+            value="100"
+            placeholder="Enter cards quantity (e.g. 100)"
+          />
+          <div class="qty-chips">
+            <button type="button" class="qty-chip" onclick="setQuantity(1)">1 Card</button>
+            <button type="button" class="qty-chip" onclick="setQuantity(50)">50 Cards</button>
+            <button type="button" class="qty-chip active" onclick="setQuantity(100)">100 Cards</button>
+            <button type="button" class="qty-chip" onclick="setQuantity(200)">200 Cards</button>
+            <button type="button" class="qty-chip" onclick="setQuantity(300)">300 Cards</button>
+            <button type="button" class="qty-chip" onclick="setQuantity(500)">500 Cards</button>
+          </div>
+        </div>
+
+        <!-- 4. Total Extra Inner Pieces (Direct Total Pcs) -->
+        <div class="form-group">
+          <div class="label-row">
+            <label for="extraTotalQtyInput">Total Extra Inner Pieces</label>
+            <span class="label-badge" id="extraUnitRateHint">PKR 4.50 / pc</span>
+          </div>
+          <input
+            type="number"
+            id="extraTotalQtyInput"
+            class="outline-pill-input"
+            min="0"
+            step="1"
+            value="0"
+            placeholder="e.g. 1 or 100 extra inners"
+          />
+          <div class="qty-chips" id="extraQuickChips">
+            <button type="button" class="qty-chip active" onclick="setExtraQty(0)">0 Extra</button>
+            <button type="button" class="qty-chip" onclick="setExtraQty(1)">1 Pc</button>
+            <button type="button" class="qty-chip" onclick="setExtraQty(50)">50 Pcs</button>
+            <button type="button" class="qty-chip" onclick="setExtraQty(100)">100 Pcs</button>
+            <button type="button" class="qty-chip" onclick="matchCardQtyExtra()">Match Cards Qty</button>
+          </div>
+        </div>
+
+        <!-- 5. Additional Custom Charges (Optional) -->
+        <div class="form-group">
+          <div class="label-row">
+            <label for="customChargeInput">Additional Charges (Optional)</label>
+            <span class="label-badge">Added to Subtotal</span>
+          </div>
+          <div class="custom-charge-grid">
+            <input
+              type="text"
+              id="customChargeLabel"
+              placeholder="Label (e.g. Box, Ribbon, Delivery)"
+            />
+            <input
+              type="number"
+              id="customChargeInput"
+              min="0"
+              step="1"
+              value="0"
+              placeholder="Amount (PKR)"
+            />
+          </div>
+        </div>
+
+        <!-- Calculate Button with Loading State -->
+        <button type="button" id="calculateBtn" class="btn-primary" onclick="handleCalculateClick()">
+          <span class="btn-spinner"></span>
+          <span id="calculateBtnText">Calculate</span>
+        </button>
+      </section>
+
+      <!-- Right Side: Result & Complete Details -->
+      <section class="calc-right" id="resultSection">
+        <!-- Loading Overlay shown when Calculate Button is clicked -->
+        <div class="result-loading-overlay" id="resultLoadingOverlay">
+          <div class="loader-ring"></div>
+          <div class="loader-text">Calculating PKR Rate...</div>
+          <div class="loader-subtext">Applying 10% printing &amp; extra charges</div>
+        </div>
+
+        <div>
+          <div class="result-header">
+            <h2>Result</h2>
+            <span class="selected-pill" id="resCardHeader">Card #476</span>
+          </div>
+
+          <!-- Grand Total -->
+          <div class="total-box">
+            <div class="total-caption">Grand Total Payable (PKR)</div>
+            <div class="total-figure" id="resGrandTotal">
+              <span class="pkr-prefix">PKR</span>1,100.00
+            </div>
+          </div>
+
+          <!-- 2x2 Key Metrics -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Avg. Cost Per Card</div>
+              <div class="kpi-value accent" id="resPerCardFinal">PKR 11.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cards Quantity</div>
+              <div class="kpi-value" id="resTotalCards">100 Cards</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Included Inner</div>
+              <div class="kpi-value" id="resIncludedInner">1 Inr. (100 pcs)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Extra Inner Added</div>
+              <div class="kpi-value" id="resExtraSummary">0 pcs (PKR 0.00)</div>
+            </div>
+          </div>
+
+          <!-- Full Itemized Breakdown -->
+          <div class="details-panel" id="detailsPanel">
+            <div class="details-heading">Complete Calculation Breakdown</div>
+            
+            <div class="detail-line">
+              <span>Selected Card &amp; 100-Card List Rate</span>
+              <strong id="detListRate">Card #476 — PKR 1,000</strong>
+            </div>
+            <div class="detail-line">
+              <span>Base Card Rate (1 Card)</span>
+              <strong id="detBaseSingle">PKR 10.00</strong>
+            </div>
+            <div class="detail-line">
+              <span>Cards Base Amount (<span id="detQtyA">100</span> Cards)</span>
+              <strong id="detBaseTotal">PKR 1,000.00</strong>
+            </div>
+            <div class="detail-line">
+              <span>Extra Inners (<span id="detExtraDesc">0 pcs &times; PKR 4.50</span>)</span>
+              <strong id="detExtraTotal">PKR 0.00</strong>
+            </div>
+            <div class="detail-line">
+              <span id="detCustomLabelText">Additional Charges</span>
+              <strong id="detCustomTotal">PKR 0.00</strong>
+            </div>
+            <div class="detail-line subtotal-line">
+              <span>Subtotal (Cards + Extra Inners + Charges)</span>
+              <strong id="detSubtotal">PKR 1,000.00</strong>
+            </div>
+            <div class="detail-line highlight-line">
+              <span>Printing Charges (10% Per Card &times; <span id="detQtyB">100</span>)</span>
+              <strong id="detPrintTotal">+ PKR 100.00 (PKR 1.00/card)</strong>
+            </div>
+            <div class="detail-line grand-line">
+              <span>Grand Total (<span id="detQtyC">100</span> Cards)</span>
+              <strong id="detGrandTotal">PKR 1,100.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Row -->
+        <div class="action-bar">
+          <button type="button" class="btn-secondary btn-dark" onclick="copySummary()">Copy Full Quotation</button>
+          <button type="button" class="btn-secondary btn-outline" onclick="resetCalculator()">Reset Values</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Complete Price List Reference Table -->
+    <section class="directory-wrapper">
+      <div class="directory-top">
+        <h3>Complete Price List Reference (Click Any Card to Load)</h3>
+        <div class="directory-filters">
+          <button type="button" class="filter-pill active" onclick="setTableFilter('ALL', this)">All Cards</button>
+          <button type="button" class="filter-pill" onclick="setTableFilter('STANDARD', this)">Standard</button>
+          <button type="button" class="filter-pill" onclick="setTableFilter('ACRYLIC', this)">Acrylic</button>
+          <input type="text" id="dirSearchInput" class="table-search" placeholder="Search card no..." oninput="renderDirectoryTable()" />
+        </div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Card No.</th>
+              <th>Type</th>
+              <th>100 Cards Rate</th>
+              <th>Base / Card</th>
+              <th>+10% Print / Card</th>
+              <th>Included Inner</th>
+              <th>Extra Inner Rate</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="directoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CARDS_DATA = [
+      // Column 1
+      { id: "476", cardNo: "476", category: "STANDARD", rate100: 1000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 4.50 }] },
+      { id: "480", cardNo: "480", category: "STANDARD", rate100: 1000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 4.50 }] },
+      { id: "482", cardNo: "482", category: "STANDARD", rate100: 1000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 4.50 }] },
+      { id: "488", cardNo: "488", category: "STANDARD", rate100: 1000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 4.50 }] },
+      { id: "483", cardNo: "483", category: "STANDARD", rate100: 1200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 4.50 }] },
+      { id: "484", cardNo: "484", category: "STANDARD", rate100: 1200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 4.50 }] },
+      { id: "485", cardNo: "485", category: "STANDARD", rate100: 1200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 4.50 }] },
+      { id: "501", cardNo: "501", category: "STANDARD", rate100: 1200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 4.50 }] },
+      { id: "518", cardNo: "518", category: "STANDARD", rate100: 1800, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 5.50 }] },
+      { id: "519", cardNo: "519", category: "STANDARD", rate100: 1800, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 5.50 }] },
+      { id: "520", cardNo: "520", category: "STANDARD", rate100: 1800, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 5.50 }] },
+      { id: "521", cardNo: "521", category: "STANDARD", rate100: 1800, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 5.50 }] },
+      { id: "524", cardNo: "524", category: "STANDARD", rate100: 2000, inner: "0 Inr.", innerCount: 0, note: "No Extra Inner", extras: [] },
+      { id: "525", cardNo: "525", category: "STANDARD", rate100: 2000, inner: "0 Inr.", innerCount: 0, note: "No Extra Inner", extras: [] },
+      { id: "526", cardNo: "526", category: "STANDARD", rate100: 1400, inner: "0 Inr.", innerCount: 0, note: "No Extra Inner", extras: [] },
+      { id: "527", cardNo: "527", category: "STANDARD", rate100: 1400, inner: "0 Inr.", innerCount: 0, note: "No Extra Inner", extras: [] },
+      { id: "541", cardNo: "541", category: "STANDARD", rate100: 1400, inner: "0 Inr.", innerCount: 0, note: "No Extra Inner", extras: [] },
+      { id: "542", cardNo: "542", category: "STANDARD", rate100: 1400, inner: "0 Inr.", innerCount: 0, note: "No Extra Inner", extras: [] },
+      { id: "544", cardNo: "544", category: "STANDARD", rate100: 1400, inner: "0 Inr.", innerCount: 0, note: "No Extra Inner", extras: [] },
+      { id: "545", cardNo: "545", category: "STANDARD", rate100: 1400, inner: "0 Inr.", innerCount: 0, note: "No Extra Inner", extras: [] },
+      { id: "546", cardNo: "546", category: "STANDARD", rate100: 2300, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 5.50 }] },
+      { id: "548", cardNo: "548", category: "STANDARD", rate100: 2300, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 5.50 }] },
+      { id: "550", cardNo: "550", category: "STANDARD", rate100: 2300, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 5.50 }] },
+      { id: "553", cardNo: "553", category: "STANDARD", rate100: 2000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "554", cardNo: "554", category: "STANDARD", rate100: 2000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "555", cardNo: "555", category: "STANDARD", rate100: 2000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "556", cardNo: "556", category: "STANDARD", rate100: 2000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "557", cardNo: "557", category: "STANDARD", rate100: 2000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "558", cardNo: "558", category: "STANDARD", rate100: 2000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "560", cardNo: "560", category: "STANDARD", rate100: 2000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "561", cardNo: "561", category: "STANDARD", rate100: 2000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "610", cardNo: "610", category: "STANDARD", rate100: 3000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "611", cardNo: "611", category: "STANDARD", rate100: 3000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+
+      // Column 2
+      { id: "615-White", cardNo: "615 White", category: "STANDARD", rate100: 4500, inner: "1 Inr.", innerCount: 1, note: "White Variant", extras: [{ label: "Extra Inner", rate: 6.00 }] },
+      { id: "615-Black", cardNo: "615 Black", category: "STANDARD", rate100: 5500, inner: "1 Inr.", innerCount: 1, note: "Black Variant", extras: [{ label: "Extra Inner", rate: 10.00 }] },
+      { id: "633", cardNo: "633", category: "STANDARD", rate100: 15000, inner: "3 Inr.", innerCount: 3, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "635", cardNo: "635", category: "STANDARD", rate100: 4000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "640", cardNo: "640", category: "STANDARD", rate100: 4200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "642", cardNo: "642", category: "STANDARD", rate100: 4200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "645", cardNo: "645", category: "STANDARD", rate100: 4200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "646", cardNo: "646", category: "STANDARD", rate100: 4200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "658", cardNo: "658", category: "STANDARD", rate100: 1400, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 4.00 }] },
+      { id: "660", cardNo: "660", category: "STANDARD", rate100: 1500, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 4.00 }] },
+      { id: "661", cardNo: "661", category: "STANDARD", rate100: 1500, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 4.00 }] },
+      { id: "662", cardNo: "662", category: "STANDARD", rate100: 2500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 6.00 }] },
+      { id: "663", cardNo: "663", category: "STANDARD", rate100: 2500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 6.00 }] },
+      { id: "670", cardNo: "670", category: "STANDARD", rate100: 1500, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 4.00 }] },
+      { id: "671", cardNo: "671", category: "STANDARD", rate100: 1200, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 4.00 }] },
+      { id: "672", cardNo: "672", category: "STANDARD", rate100: 2500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "674", cardNo: "674", category: "STANDARD", rate100: 2500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "675", cardNo: "675", category: "STANDARD", rate100: 1500, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 4.00 }] },
+      { id: "761", cardNo: "761", category: "STANDARD", rate100: 3500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "762", cardNo: "762", category: "STANDARD", rate100: 3500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "766", cardNo: "766", category: "STANDARD", rate100: 4000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "772", cardNo: "772", category: "STANDARD", rate100: 4000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "774", cardNo: "774", category: "STANDARD", rate100: 4000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "777", cardNo: "777", category: "STANDARD", rate100: 4000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "780", cardNo: "780", category: "STANDARD", rate100: 4000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "781", cardNo: "781", category: "STANDARD", rate100: 4000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "785", cardNo: "785", category: "STANDARD", rate100: 4000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "786", cardNo: "786", category: "STANDARD", rate100: 23000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "805", cardNo: "805", category: "STANDARD", rate100: 7000, inner: "2 Inr.", innerCount: 2, note: "With Dori", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "806", cardNo: "806", category: "STANDARD", rate100: 7000, inner: "2 Inr.", innerCount: 2, note: "With Dori", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "808", cardNo: "808", category: "STANDARD", rate100: 7000, inner: "2 Inr.", innerCount: 2, note: "With Dori", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "811", cardNo: "811", category: "STANDARD", rate100: 8500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "812", cardNo: "812", category: "STANDARD", rate100: 8500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+
+      // Column 3
+      { id: "813", cardNo: "813", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "814", cardNo: "814", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "815", cardNo: "815", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "816", cardNo: "816", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "818", cardNo: "818", category: "STANDARD", rate100: 6000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "819", cardNo: "819", category: "STANDARD", rate100: 6000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "821", cardNo: "821", category: "STANDARD", rate100: 6000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "825", cardNo: "825", category: "STANDARD", rate100: 3200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "827", cardNo: "827", category: "STANDARD", rate100: 3200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "829", cardNo: "829", category: "STANDARD", rate100: 5000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "832", cardNo: "832", category: "STANDARD", rate100: 3600, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "833", cardNo: "833", category: "STANDARD", rate100: 3600, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "835", cardNo: "835", category: "STANDARD", rate100: 3500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "836", cardNo: "836", category: "STANDARD", rate100: 3200, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "842", cardNo: "842", category: "STANDARD", rate100: 5000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "844", cardNo: "844", category: "STANDARD", rate100: 3600, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "845", cardNo: "845", category: "STANDARD", rate100: 5000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "851", cardNo: "851", category: "STANDARD", rate100: 3600, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 7.00 }] },
+      { id: "852", cardNo: "852", category: "STANDARD", rate100: 6000, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 15.00 }] },
+      { id: "854", cardNo: "854", category: "STANDARD", rate100: 6500, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 10.00 }] },
+      { id: "856", cardNo: "856", category: "STANDARD", rate100: 7500, inner: "1 Inr.", innerCount: 1, note: "With Dori", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "865", cardNo: "865", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "872", cardNo: "872", category: "STANDARD", rate100: 9000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "873", cardNo: "873", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "874", cardNo: "874", category: "STANDARD", rate100: 9000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "875", cardNo: "875", category: "STANDARD", rate100: 6000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "876", cardNo: "876", category: "STANDARD", rate100: 6000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "880", cardNo: "880", category: "STANDARD", rate100: 11000, inner: "1 Inr.", innerCount: 1, note: "Plastic Inner Available", extras: [{ label: "Extra Inner", rate: 5.00 }, { label: "Plastic Inner", rate: 25.00 }] },
+      { id: "881", cardNo: "881", category: "STANDARD", rate100: 8500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 10.00 }] },
+      { id: "882", cardNo: "882", category: "STANDARD", rate100: 6500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 10.00 }] },
+      { id: "885", cardNo: "885", category: "STANDARD", rate100: 8000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "887", cardNo: "887", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+
+      // Column 4
+      { id: "888", cardNo: "888", category: "STANDARD", rate100: 15000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "892", cardNo: "892", category: "STANDARD", rate100: 9000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "893", cardNo: "893", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "895", cardNo: "895", category: "STANDARD", rate100: 15000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "898", cardNo: "898", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "901", cardNo: "901", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "903", cardNo: "903", category: "STANDARD", rate100: 11500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "904", cardNo: "904", category: "STANDARD", rate100: 11500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "905", cardNo: "905", category: "STANDARD", rate100: 12000, inner: "2 Inr.", innerCount: 2, note: "With Dori", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "906", cardNo: "906", category: "STANDARD", rate100: 20000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "907", cardNo: "907", category: "STANDARD", rate100: 10000, inner: "2 Inr.", innerCount: 2, note: "Color Pasted Inr. Available", extras: [{ label: "Extra Inner", rate: 5.00 }, { label: "Color Pasted Inr.", rate: 25.00 }] },
+      { id: "908", cardNo: "908", category: "STANDARD", rate100: 13500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "918", cardNo: "918", category: "STANDARD", rate100: 3500, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "938", cardNo: "938", category: "STANDARD", rate100: 16000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "942", cardNo: "942", category: "STANDARD", rate100: 7500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "960", cardNo: "960", category: "STANDARD", rate100: 8000, inner: "1 Inr.", innerCount: 1, note: "American Card", extras: [{ label: "Extra Inner", rate: 25.00 }] },
+      { id: "970", cardNo: "970", category: "STANDARD", rate100: 17000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "972", cardNo: "972", category: "STANDARD", rate100: 17500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "987", cardNo: "987", category: "STANDARD", rate100: 20000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 10.00 }] },
+      { id: "988", cardNo: "988", category: "STANDARD", rate100: 17000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "994", cardNo: "994", category: "STANDARD", rate100: 25000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "1001", cardNo: "1001", category: "STANDARD", rate100: 14000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "1002", cardNo: "1002", category: "STANDARD", rate100: 17500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "1006", cardNo: "1006", category: "STANDARD", rate100: 20000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 30.00 }] },
+      { id: "1013", cardNo: "1013", category: "STANDARD", rate100: 28000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "1016", cardNo: "1016", category: "STANDARD", rate100: 18000, inner: "1 Inr.", innerCount: 1, note: "", extras: [{ label: "Extra Inner", rate: 8.00 }] },
+      { id: "1017", cardNo: "1017", category: "STANDARD", rate100: 15000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1018", cardNo: "1018", category: "STANDARD", rate100: 16000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 5.00 }] },
+      { id: "1020", cardNo: "1020", category: "STANDARD", rate100: 18000, inner: "2 Inr.", innerCount: 2, note: "MOTIVE FREE", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1021", cardNo: "1021", category: "STANDARD", rate100: 18000, inner: "2 Inr.", innerCount: 2, note: "MOTIVE FREE", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+
+      // Column 5 (Standard)
+      { id: "1025", cardNo: "1025", category: "STANDARD", rate100: 12500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1027", cardNo: "1027", category: "STANDARD", rate100: 16000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1030", cardNo: "1030", category: "STANDARD", rate100: 17000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1032", cardNo: "1032", category: "STANDARD", rate100: 17000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1033", cardNo: "1033", category: "STANDARD", rate100: 17000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1034", cardNo: "1034", category: "STANDARD", rate100: 20000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1036", cardNo: "1036", category: "STANDARD", rate100: 12500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1037", cardNo: "1037", category: "STANDARD", rate100: 12500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1038", cardNo: "1038", category: "STANDARD", rate100: 12500, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1040", cardNo: "1040", category: "STANDARD", rate100: 13000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1041", cardNo: "1041", category: "STANDARD", rate100: 25000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1046", cardNo: "1046", category: "STANDARD", rate100: 18000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+      { id: "1048", cardNo: "1048", category: "STANDARD", rate100: 26000, inner: "2 Inr.", innerCount: 2, note: "", extras: [{ label: "Extra Inner", rate: 3.00 }] },
+
+      // Column 5 (Acrylic Cards)
+      { id: "984", cardNo: "984", category: "ACRYLIC", rate100: 28000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 85.00 }, { label: "Extra Inr. Card", rate: 8.00 }] },
+      { id: "985", cardNo: "985", category: "ACRYLIC", rate100: 28000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 70.00 }, { label: "Extra Inr. Card", rate: 8.00 }] },
+      { id: "1011", cardNo: "1011", category: "ACRYLIC", rate100: 36000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 110.00 }, { label: "Extra Inr. Card", rate: 8.00 }] },
+      { id: "1014", cardNo: "1014", category: "ACRYLIC", rate100: 33000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 90.00 }, { label: "Extra Inr. Card", rate: 10.00 }] },
+      { id: "1015", cardNo: "1015", category: "ACRYLIC", rate100: 28000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 110.00 }, { label: "Extra Inr. Card", rate: 10.00 }] },
+      { id: "1022", cardNo: "1022", category: "ACRYLIC", rate100: 33000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 90.00 }, { label: "Extra Inr. Card", rate: 10.00 }] },
+      { id: "1044", cardNo: "1044", category: "ACRYLIC", rate100: 34000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 90.00 }, { label: "Extra Inr. Card", rate: 10.00 }] },
+      { id: "1047", cardNo: "1047", category: "ACRYLIC", rate100: 45000, inner: "2 Inr.", innerCount: 2, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 60.00 }, { label: "Small Acrylic Inr.", rate: 40.00 }] },
+      { id: "1050", cardNo: "1050", category: "ACRYLIC", rate100: 40000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 70.00 }] },
+      { id: "1051", cardNo: "1051", category: "ACRYLIC", rate100: 35000, inner: "1 Inr.", innerCount: 1, note: "Acrylic Card (0% Inner)", extras: [{ label: "Extra Acrylic Inner", rate: 95.00 }] }
+    ];
+
+    let selectedCard = CARDS_DATA[0];
+    let tableCategoryFilter = "ALL";
+    let loadingTimer = null;
+
+    const cardInput = document.getElementById("cardInput");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    const extraTypeSelect = document.getElementById("extraTypeSelect");
+    const extraTotalQtyInput = document.getElementById("extraTotalQtyInput");
+    const cardQtyInput = document.getElementById("cardQtyInput");
+    const customChargeLabel = document.getElementById("customChargeLabel");
+    const customChargeInput = document.getElementById("customChargeInput");
+    const calculateBtn = document.getElementById("calculateBtn");
+    const calculateBtnText = document.getElementById("calculateBtnText");
+    const resultLoadingOverlay = document.getElementById("resultLoadingOverlay");
+
+    function formatPKR(amount) {
+      return Number(amount).toLocaleString("en-PK", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function triggerValuePopAnimation() {
+      const totalEl = document.getElementById("resGrandTotal");
+      const detailsEl = document.getElementById("detailsPanel");
+
+      totalEl.classList.remove("pop-animate");
+      detailsEl.classList.remove("pop-animate");
+      void totalEl.offsetWidth;
+      totalEl.classList.add("pop-animate");
+      detailsEl.classList.add("pop-animate");
+    }
+
+    /* Calculate button handler with loading state before showing updated values */
+    function handleCalculateClick() {
+      if (loadingTimer) clearTimeout(loadingTimer);
+
+      calculateBtn.disabled = true;
+      calculateBtn.classList.add("is-loading");
+      calculateBtnText.textContent = "Calculating...";
+      resultLoadingOverlay.classList.add("active");
+
+      if (window.innerWidth <= 920) {
+        document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      loadingTimer = setTimeout(() => {
+        calculateRates(true);
+        calculateBtn.disabled = false;
+        calculateBtn.classList.remove("is-loading");
+        calculateBtnText.textContent = "Calculate";
+        resultLoadingOverlay.classList.remove("active");
+        loadingTimer = null;
+      }, 650);
+    }
+
+    function selectCard(card, updateInputText = true) {
+      selectedCard = card;
+      if (updateInputText) {
+        cardInput.value = `Card #${card.cardNo}${card.note ? " (" + card.note + ")" : ""}`;
+      }
+      dropdownMenu.classList.remove("open");
+
+      document.getElementById("cardCategoryBadge").textContent =
+        card.category === "ACRYLIC" ? "Acrylic Card" : "Standard Card";
+      document.getElementById("includedInnerHint").textContent =
+        `Included: ${card.inner}`;
+
+      extraTypeSelect.innerHTML = "";
+      if (card.extras && card.extras.length > 0) {
+        card.extras.forEach((ex, index) => {
+          const opt = document.createElement("option");
+          opt.value = index;
+          opt.textContent = `${ex.label} — PKR ${formatPKR(ex.rate)} / pc`;
+          extraTypeSelect.appendChild(opt);
+        });
+        extraTypeSelect.disabled = false;
+        extraTotalQtyInput.disabled = false;
+      } else {
+        const opt = document.createElement("option");
+        opt.value = -1;
+        opt.textContent = "No Extra Inner Available";
+        extraTypeSelect.appendChild(opt);
+        extraTypeSelect.disabled = true;
+        extraTotalQtyInput.value = 0;
+        extraTotalQtyInput.disabled = true;
+      }
+
+      calculateRates(false);
+    }
+
+    function calculateRates(animateReveal = false) {
+      if (!selectedCard) return;
+
+      const qty = Math.max(1, parseInt(cardQtyInput.value) || 1);
+      const baseSingle = selectedCard.rate100 / 100;
+
+      let extraRate = 0;
+      if (selectedCard.extras && selectedCard.extras.length > 0) {
+        const idx = parseInt(extraTypeSelect.value) || 0;
+        const chosen = selectedCard.extras[idx] || selectedCard.extras[0];
+        extraRate = chosen.rate;
+      }
+
+      document.getElementById("extraUnitRateHint").textContent =
+        extraRate > 0 ? `PKR ${formatPKR(extraRate)} / pc` : "Not Applicable";
+
+      const totalExtraInners = extraRate > 0 ? Math.max(0, parseInt(extraTotalQtyInput.value) || 0) : 0;
+      const totalExtraAmount = totalExtraInners * extraRate;
+
+      const customChargeAmount = Math.max(0, parseFloat(customChargeInput.value) || 0);
+      const customLabelText = (customChargeLabel.value || "").trim() || "Additional Charges";
+
+      const totalBaseAmount = baseSingle * qty;
+      const subtotalAmount = totalBaseAmount + totalExtraAmount + customChargeAmount;
+
+      const printingSingle = baseSingle * 0.10;
+      const totalPrintingAmount = printingSingle * qty;
+
+      const grandTotal = subtotalAmount + totalPrintingAmount;
+      const avgPerCard = grandTotal / qty;
+      const totalIncludedInners = selectedCard.innerCount * qty;
+
+      document.getElementById("resCardHeader").textContent = `Card #${selectedCard.cardNo}`;
+      document.getElementById("resGrandTotal").innerHTML = `<span class="pkr-prefix">PKR</span>${formatPKR(grandTotal)}`;
+
+      document.getElementById("resPerCardFinal").textContent = `PKR ${formatPKR(avgPerCard)}`;
+      document.getElementById("resTotalCards").textContent = `${qty.toLocaleString()} ${qty === 1 ? "Card" : "Cards"}`;
+      document.getElementById("resIncludedInner").textContent = `${selectedCard.inner} (${totalIncludedInners.toLocaleString()} pcs)`;
+      document.getElementById("resExtraSummary").textContent = `${totalExtraInners.toLocaleString()} pcs (PKR ${formatPKR(totalExtraAmount)})`;
+
+      document.getElementById("detListRate").textContent =
+        `Card #${selectedCard.cardNo} — PKR ${selectedCard.rate100.toLocaleString()} / 100`;
+      document.getElementById("detBaseSingle").textContent = `PKR ${formatPKR(baseSingle)}`;
+      document.getElementById("detQtyA").textContent = qty.toLocaleString();
+      document.getElementById("detBaseTotal").textContent = `PKR ${formatPKR(totalBaseAmount)}`;
+
+      document.getElementById("detExtraDesc").textContent =
+        extraRate > 0 ? `${totalExtraInners.toLocaleString()} pcs × PKR ${formatPKR(extraRate)}` : "Not Applicable";
+      document.getElementById("detExtraTotal").textContent = `PKR ${formatPKR(totalExtraAmount)}`;
+
+      document.getElementById("detCustomLabelText").textContent = customLabelText;
+      document.getElementById("detCustomTotal").textContent = `PKR ${formatPKR(customChargeAmount)}`;
+
+      document.getElementById("detSubtotal").textContent = `PKR ${formatPKR(subtotalAmount)}`;
+
+      document.getElementById("detQtyB").textContent = qty.toLocaleString();
+      document.getElementById("detPrintTotal").textContent =
+        `+ PKR ${formatPKR(totalPrintingAmount)} (PKR ${formatPKR(printingSingle)}/card)`;
+
+      document.getElementById("detQtyC").textContent = qty.toLocaleString();
+      document.getElementById("detGrandTotal").textContent = `PKR ${formatPKR(grandTotal)}`;
+
+      if (animateReveal) {
+        triggerValuePopAnimation();
+      }
+    }
+
+    function setQuantity(val) {
+      cardQtyInput.value = val;
+      document.querySelectorAll(".calc-left .form-group:nth-of-type(3) .qty-chip").forEach(btn => {
+        btn.classList.toggle("active", parseInt(btn.textContent) === val);
+      });
+      calculateRates(false);
+    }
+
+    function setExtraQty(val) {
+      if (extraTotalQtyInput.disabled) return;
+      extraTotalQtyInput.value = val;
+      updateExtraChipHighlight(val);
+      calculateRates(false);
+    }
+
+    function matchCardQtyExtra() {
+      if (extraTotalQtyInput.disabled) return;
+      const qty = Math.max(1, parseInt(cardQtyInput.value) || 1);
+      extraTotalQtyInput.value = qty;
+      updateExtraChipHighlight(qty);
+      calculateRates(false);
+    }
+
+    function updateExtraChipHighlight(val) {
+      document.querySelectorAll("#extraQuickChips .qty-chip").forEach((btn, idx) => {
+        if (idx === 0) btn.classList.toggle("active", val === 0);
+        else if (idx === 1) btn.classList.toggle("active", val === 1);
+        else if (idx === 2) btn.classList.toggle("active", val === 50);
+        else if (idx === 3) btn.classList.toggle("active", val === 100);
+        else btn.classList.remove("active");
+      });
+    }
+
+    function renderDropdown(query) {
+      const q = (query || "").trim().toLowerCase();
+      const filtered = CARDS_DATA.filter(c =>
+        c.cardNo.toLowerCase().includes(q) ||
+        c.note.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        dropdownMenu.innerHTML = `<div class="dropdown-item"><span style="color:#666;">No matching card found</span></div>`;
+        dropdownMenu.classList.add("open");
+        return;
+      }
+
+      dropdownMenu.innerHTML = filtered.map(c => {
+        const tag = c.category === "ACRYLIC"
+          ? `<span class="item-tag acrylic">Acrylic</span>`
+          : (c.note ? `<span class="item-tag">${c.note}</span>` : "");
+        return `
+          <div class="dropdown-item" onclick="pickCard('${c.id}')">
+            <div class="item-left">
+              <span class="item-code">Card #${c.cardNo}</span>
+              ${tag}
+            </div>
+            <div class="item-price">PKR ${c.rate100.toLocaleString()} (${c.inner})</div>
+          </div>
+        `;
+      }).join("");
+      dropdownMenu.classList.add("open");
+    }
+
+    function pickCard(id) {
+      const card = CARDS_DATA.find(c => c.id === id);
+      if (card) selectCard(card, true);
+    }
+
+    cardInput.addEventListener("focus", () => {
+      cardInput.select();
+      renderDropdown("");
+    });
+
+    cardInput.addEventListener("input", (e) => {
+      const raw = e.target.value.trim();
+      renderDropdown(raw);
+      const cleanNum = raw.replace(/^card\s*#?/i, "").trim().toLowerCase();
+      const exact = CARDS_DATA.find(c => c.cardNo.toLowerCase() === cleanNum);
+      if (exact) {
+        selectCard(exact, false);
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#cardSearchGroup")) {
+        dropdownMenu.classList.remove("open");
+      }
+    });
+
+    extraTypeSelect.addEventListener("change", () => calculateRates(false));
+    extraTotalQtyInput.addEventListener("input", () => {
+      updateExtraChipHighlight(parseInt(extraTotalQtyInput.value) || 0);
+      calculateRates(false);
+    });
+    cardQtyInput.addEventListener("input", () => {
+      const currentVal = parseInt(cardQtyInput.value) || 0;
+      document.querySelectorAll(".calc-left .form-group:nth-of-type(3) .qty-chip").forEach(btn => {
+        btn.classList.toggle("active", parseInt(btn.textContent) === currentVal);
+      });
+      calculateRates(false);
+    });
+    customChargeLabel.addEventListener("input", () => calculateRates(false));
+    customChargeInput.addEventListener("input", () => calculateRates(false));
+
+    function copySummary() {
+      const qty = Math.max(1, parseInt(cardQtyInput.value) || 1);
+      const text = [
+        `ONLINE CARDS — PKR QUOTATION`,
+        `Card No: #${selectedCard.cardNo} (${selectedCard.category})`,
+        `100-Card List Rate: PKR ${selectedCard.rate100.toLocaleString()} | Included: ${selectedCard.inner}`,
+        `Cards Base (${qty} pcs): ${document.getElementById("detBaseTotal").textContent}`,
+        `Extra Inners (${document.getElementById("detExtraDesc").textContent}): ${document.getElementById("detExtraTotal").textContent}`,
+        `${document.getElementById("detCustomLabelText").textContent}: ${document.getElementById("detCustomTotal").textContent}`,
+        `Subtotal: ${document.getElementById("detSubtotal").textContent}`,
+        `10% Printing Charges: ${document.getElementById("detPrintTotal").textContent}`,
+        `GRAND TOTAL: PKR ${document.getElementById("detGrandTotal").textContent.replace("PKR ", "")}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(text);
+      alert("Full PKR quotation copied to clipboard!");
+    }
+
+    function resetCalculator() {
+      extraTotalQtyInput.value = 0;
+      updateExtraChipHighlight(0);
+      customChargeLabel.value = "";
+      customChargeInput.value = 0;
+      setQuantity(100);
+      selectCard(CARDS_DATA[0], true);
+      triggerValuePopAnimation();
+    }
+
+    function setTableFilter(cat, btn) {
+      tableCategoryFilter = cat;
+      document.querySelectorAll(".filter-pill").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderDirectoryTable();
+    }
+
+    function renderDirectoryTable() {
+      const q = (document.getElementById("dirSearchInput").value || "").trim().toLowerCase();
+      const rows = CARDS_DATA.filter(c => {
+        const catOk = tableCategoryFilter === "ALL" || c.category === tableCategoryFilter;
+        const textOk = c.cardNo.toLowerCase().includes(q) || c.note.toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+
+      document.getElementById("directoryBody").innerHTML = rows.map(c => {
+        const base = c.rate100 / 100;
+        const withPrint = base * 1.10;
+        const extrasTxt = c.extras.length > 0
+          ? c.extras.map(e => `${e.label}: PKR ${formatPKR(e.rate)}`).join(" | ")
+          : "—";
+        const badge = c.category === "ACRYLIC"
+          ? `<span class="badge-type badge-acr">Acrylic</span>`
+          : `<span class="badge-type badge-std">Standard</span>`;
+
+        return `
+          <tr onclick="loadCardFromTable('${c.id}')">
+            <td><strong>#${c.cardNo}</strong></td>
+            <td>${badge}</td>
+            <td>PKR ${c.rate100.toLocaleString()}</td>
+            <td>PKR ${formatPKR(base)}</td>
+            <td style="color:#B93700; font-weight:800;">PKR ${formatPKR(withPrint)}</td>
+            <td>${c.inner}</td>
+            <td>${extrasTxt}</td>
+            <td style="color:#5E5B58;">${c.note || "—"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function loadCardFromTable(id) {
+      pickCard(id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      selectCard(CARDS_DATA[0], true);
+      renderDirectoryTable();
+    });
+  </script>
+</body>
+</html>
